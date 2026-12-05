@@ -1,0 +1,6 @@
+.neon
+node_modules/
+.env
+.env.*
+
+/src/generated/prisma
