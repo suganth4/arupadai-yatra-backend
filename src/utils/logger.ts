@@ -1,18 +1,6 @@
 import { pino } from 'pino';
+import type { Env } from '../config/env.ts';
 
-import { env } from 'prisma/config'
-
-export const logger = pino({
-  name: env('APP_NAME'),
-
-  level: env('LOG_LEVEL'),
-
-  redact: {
-    paths: [
-      'req.headers.authorization',
-      'req.headers.cookie',
-      'res.headers["set-cookie"]',
-    ],
-    censor: '[REDACTED]',
-  },
-});
+export function createLogger(env: Env) {
+  return pino({ name: env.APP_NAME, level: env.LOG_LEVEL });
+}

@@ -1,13 +1,7 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { env } from "prisma/config";
-import { PrismaClient } from "../generated/prisma/client.ts";
+import { PrismaPg } from '@prisma/adapter-pg';
+import { PrismaClient } from '../generated/prisma/client.ts';
 
-const adapter = new PrismaPg({
-  connectionString: env("DATABASE_URL"),
-  max: 5,
-  connectionTimeoutMillis: 15000,
-});
-
-export const prisma = new PrismaClient({
-  adapter,
-});
+export function createDatabase(connectionString: string) {
+  const adapter = new PrismaPg({ connectionString, max: 5, connectionTimeoutMillis: 5000 });
+  return new PrismaClient({ adapter });
+}

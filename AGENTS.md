@@ -1,0 +1,8 @@
+# Arupadai Yatra backend — implementation instructions
+Read docs/IMPLEMENTATION.md, docs/openapi.yaml, docs/ACCEPTANCE_TESTS.md, docs/SWAGGER.md and docs/FAMILY_DATABASE_NOTES.md before editing. V6 schema and these implementation rules supersede V5 credential/settlement assumptions; HTML V7 is a visual/demo reference, never a security specification.
+- Inspect existing repo, package versions, migrations, routes and tests first. Preserve working Temple module and existing migrations. Do not copy over an existing schema without diffing and reviewing migration SQL. Never reset a database or use production credentials for tests.
+- Use Node 24 LTS, Express 5, TypeScript ESM, Prisma 7 + PrismaPg + PostgreSQL, existing Zod, Pino, Helmet, CORS, Vitest/Supertest. Match existing import convention. Keep route/controller/service/repository separation. No new framework, Redis, payment gateway or password login.
+- Implement phase by phase; run lint, typecheck, tests and build after each. Report actual command output and blockers; never claim tests passed if not run. Do not expose secrets or real SMS in tests.
+- OpenAPI is the contract: implement all documented operations, exact status/data shape, security and validation. If a genuine conflict exists, explain it and update contract/tests together; do not silently weaken authorization.
+- All finance amounts BigInt in paise internally, decimal strings in JSON. Never use floating point for allocation. All writes scoped to authenticated actor and trip. No hardcoded production OTP or join codes.
+- Do not implement real money transfers: settlement records document payments made outside app.
