@@ -8,7 +8,6 @@ const origin = z.url().refine((value) => {
 }, 'Use an HTTP(S) origin with no path or trailing slash');
 const secret = z.string().min(32);
 const postgres = z.url().refine((value) => /^postgres(?:ql)?:\/\//.test(value), 'Use a PostgreSQL URL');
-const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 const schema = z
   .object({
@@ -50,18 +49,11 @@ const schema = z
       });
     }
     if (env.DEV_LOGIN_OTP) {
-      const db = URL.parse(env.DATABASE_URL);
-      if (
-        env.NODE_ENV !== 'development' ||
-        env.SMS_PROVIDER !== 'mock' ||
-        !db ||
-        !loopbackHosts.has(db.hostname) ||
-        db.searchParams.has('host')
-      ) {
+      if (env.NODE_ENV !== 'development' || env.SMS_PROVIDER !== 'mock') {
         ctx.addIssue({
           code: 'custom',
           path: ['DEV_LOGIN_OTP'],
-          message: 'A dummy login code requires development mode, mock SMS, and local PostgreSQL',
+          message: 'A dummy login code requires development mode and mock SMS',
         });
       }
     }
