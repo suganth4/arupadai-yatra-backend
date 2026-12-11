@@ -22,7 +22,8 @@
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
     "docs:lint": "redocly lint docs/openapi.yaml",
-    "receipts:cleanup": "tsx scripts/clean-receipts.ts"
+    "receipts:cleanup": "tsx scripts/clean-receipts.ts",
+    "dev:mobile:local": "pglite-server --db=.local/otp-postgres --host=127.0.0.1 --port=55432 --max-connections=8 --run \"node --env-file=.env.mobile.local --watch --import tsx src/server.ts\""
   },
   "dependencies": {
     "@neon/config": "^1.14.17",
@@ -63,7 +64,9 @@
     "tsx": "^4.23.15",
     "typescript": "5.9",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "@electric-sql/pglite": "0.4.3",
+    "@electric-sql/pglite-socket": "0.1.3"
   },
   "private": true,
   "engines": {

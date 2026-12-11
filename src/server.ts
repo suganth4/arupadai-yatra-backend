@@ -5,7 +5,7 @@ import { createLogger } from './utils/logger.ts';
 
 const env = readEnv();
 const logger = createLogger(env);
-const db = createDatabase(env.DATABASE_URL);
+const db = createDatabase(env.DATABASE_URL, env.DATABASE_MAX_CONNECTIONS);
 const app = createApp(env, db);
 const server = app.listen(env.PORT, env.HOST, () =>
   logger.info({ port: env.PORT, host: env.HOST }, 'API listening'),

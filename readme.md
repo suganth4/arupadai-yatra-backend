@@ -24,6 +24,7 @@ Open `http://localhost:4000/api-docs/` for Swagger UI and `http://localhost:4000
 | Variable | Purpose |
 | --- | --- |
 | `DATABASE_URL`, `DIRECT_URL` | Runtime and migration connections |
+| `DATABASE_MAX_CONNECTIONS` | Database connections per API instance, default 5 |
 | `NODE_ENV`, `HOST`, `PORT`, `APP_NAME`, `APP_VERSION`, `LOG_LEVEL` | Process settings |
 | `WEB_ORIGIN`, `INVITE_WEB_ORIGIN`, `TRUST_PROXY` | CORS, invitation links, and trusted proxies |
 | `JWT_SECRET`, `JWT_ISSUER`, `JWT_AUDIENCE`, `OTP_HMAC_SECRET`, `TOKEN_HMAC_SECRET` | Credential signing and digest settings |
@@ -32,9 +33,23 @@ Open `http://localhost:4000/api-docs/` for Swagger UI and `http://localhost:4000
 | `SWAGGER_ENABLED` | Documentation exposure outside production |
 | `TEST_DATABASE_URL` | Isolated integration database, set separately from application credentials |
 
-For manual app testing, put local PostgreSQL URLs and `DEV_LOGIN_OTP=123456` in the ignored `.env.mobile.local` file. Set `NODE_ENV=development`, `SMS_PROVIDER=mock`, and `ALLOW_MOCK_SMS=true` there and run `npm run dev:mobile`. It loads these settings before filling in other values from `.env`. Request a fresh OTP for a valid 10-digit number, then enter `123456`. The challenge follows the usual expiry and attempt limits. Automated tests capture generated codes through `MockSmsProvider`.
-
 Local receipt storage supports development and tests. Set the local download origin to the URL clients use to reach the backend. Run `npm run receipts:cleanup` to remove files whose metadata was marked removed. Production startup requires external implementations of `SmsProvider` and `PrivateStorage` wired into `createApp` and an HTTPS invitation origin. The handoff leaves both vendors open.
+
+## Manual app testing
+
+Set `DATABASE_URL` and `DIRECT_URL` in the ignored `.env.mobile.local` file to the same dedicated local PostgreSQL database. Set `NODE_ENV=development`, `SMS_PROVIDER=mock`, `ALLOW_MOCK_SMS=true`, and `DEV_LOGIN_OTP=123456`. Use the settings in `.env.example` for the remaining values, and match `WEB_ORIGIN` to the Expo web origin if testing in a browser.
+
+For repeat testing on this computer, run `npm run dev:mobile:local` from the backend directory. It starts the existing local database on 127.0.0.1:55432 and the API using .env.mobile.local. Use API port 4001, set the Expo API URL to http://127.0.0.1:4001/api/v1, and open Expo web at http://localhost:8081 with WEB_ORIGIN set to that address. Use this command after stopping any previous local test servers.
+
+For local development with PGlite Socket, set `DATABASE_MAX_CONNECTIONS=1` so parallel requests share one database connection.
+
+```sh
+node --env-file=.env.mobile.local --run db:deploy
+node --env-file=.env.mobile.local --run db:seed
+npm run dev:mobile
+```
+
+Point the app’s `EXPO_PUBLIC_API_URL` at this API. Enter a mobile number and `123456`, then save the first-time profile to create the user and session. A returning user signs in to the existing account. The challenge follows the usual expiry and attempt limits. Automated tests capture generated codes through `MockSmsProvider`.
 
 ## API flow
 

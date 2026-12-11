@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: arupadai-yatra-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build && npm run db:deploy
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Keep NODE_ENV=development until external SMS and receipt storage providers are wired up.
+      - key: NODE_ENV
+        value: development
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SMS_PROVIDER
+        value: mock
+      - key: ALLOW_MOCK_SMS
+        value: "true"
+      - key: RECEIPT_STORAGE
+        value: local
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: INVITE_WEB_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: OTP_HMAC_SECRET
+        generateValue: true
+      - key: TOKEN_HMAC_SECRET
+        generateValue: true
